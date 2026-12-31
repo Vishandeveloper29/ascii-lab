@@ -5,6 +5,7 @@ import{SETS,convert,makeGlyphs,CX,CY}from'./engine/process.js';
 import{GRADIENTS}from'./engine/render.js';
 import{cropBox}from'./engine/crop.js';
 import Webcam from'./Webcam.jsx';
+import Video from'./Video.jsx';
 import Output from'./Output.jsx';
 const BASE={width:160,auto:true,sharpness:60,shape:true,brightness:0,contrast:100,gamma:1,saturation:100,blur:0,threshold:0,invert:false,edges:false,dither:false,color:false,crop:true,flip:false,chars:SETS.Full};
 const LOOK={fg:'#f5f5f5',bg:'#000000',fill:25,gradient:'None',clear:false,size:12,stops:['#54d17a','#5fafff']};
@@ -57,9 +58,9 @@ export default function App(){
  const style=useMemo(()=>tab==='Text'?{...s,color:false}:{...s,color:o.color},[s,o.color,tab]);
 
  return<div className="app">
-  <nav><h1><img src="/logo.svg" alt="" width="28" height="28"/>ASCII Lab</h1>{['Home','Image','Camera','Text','Fonts','Presets','About'].map(t=><button key={t} className={tab===t?'on':''} onClick={()=>setTab(t)}>{t}</button>)}</nav>
+  <nav><h1><img src="/logo.svg" alt="" width="28" height="28"/>ASCII Lab</h1>{['Home','Image','Camera','Video','Text','Fonts','Presets','About'].map(t=><button key={t} className={tab===t?'on':''} onClick={()=>setTab(t)}>{t}</button>)}</nav>
   <input ref={file} type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={e=>{load(e.target.files[0]);e.target.value=''}}/>
-  {tab==='Home'?<Home go={setTab} open={()=>{setTab('Image');file.current.click()}} styles={STARTERS} apply={apply} use={use} presets={user}/>:tab==='Fonts'?<Fonts favs={favs} toggle={toggle} use={use} recent={recent}/>:tab==='Camera'?<Webcam look={s} say={say} onCapture={p=>{setImg(p);setTab('Image')}}/>:tab==='About'?<About/>:tab==='Presets'?<main className="presets">
+  {tab==='Home'?<Home go={setTab} open={()=>{setTab('Image');file.current.click()}} styles={STARTERS} apply={apply} use={use} presets={user}/>:tab==='Fonts'?<Fonts favs={favs} toggle={toggle} use={use} recent={recent}/>:tab==='Camera'?<Webcam look={s} say={say} onCapture={p=>{setImg(p);setTab('Image')}}/>:tab==='Video'?<Video look={s} say={say}/>:tab==='About'?<About/>:tab==='Presets'?<main className="presets">
    <div className="bar"><input placeholder="Preset name" value={name} onChange={e=>setName(e.target.value)}/><button disabled={!name.trim()} onClick={()=>{store({...user,[name.trim()]:{o,s}});setName('');say('Preset saved')}}>Save current settings</button></div>
    {Object.entries({...STARTERS,...user}).map(([n,p])=><div className="bar" key={n}><b>{n}</b><button onClick={()=>apply(p)}>Load</button><button onClick={()=>store({...user,[n+' copy']:p})}>Duplicate</button>
     {user[n]&&<><button onClick={()=>{if(!name.trim())return say('Type the new name above first');const u={...user};delete u[n];u[name.trim()]=p;store(u);setName('')}}>Rename</button><button onClick={()=>{if(confirm(`Delete “${n}”?`)){const u={...user};delete u[n];store(u)}}}>Delete</button></>}</div>)}
