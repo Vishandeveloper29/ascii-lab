@@ -14,7 +14,7 @@ const Slider=({label,v,set,min,max,step=1})=><label>{label}<span>{v}</span><inpu
 const Check=({label,v,set})=><label className="check"><input type="checkbox" checked={v} onChange={e=>set(e.target.checked)}/>{label}</label>;
 
 export default function App(){
- const[tab,setTab]=useState('Home'),[mode,setMode]=useState('Balanced'),[busy,setBusy]=useState(false),[ms,setMs]=useState(0),[recent,setRecent]=useState([]),[o,setO]=useState(PHOTO),[s,setS]=useState(LOOK);
+ const[tab,setTab]=useState('Home'),[mode,setMode]=useState('Balanced'),[busy,setBusy]=useState(false),[emo,setEmo]=useState(''),[ms,setMs]=useState(0),[recent,setRecent]=useState([]),[o,setO]=useState(PHOTO),[s,setS]=useState(LOOK);
  const[img,setImg]=useState(null),[imgArt,setImgArt]=useState(null),[textArt,setTextArt]=useState(null);
  const[text,setText]=useState('ASCII Lab'),[font,setFont]=useState('Standard'),[q,setQ]=useState(''),[layout,setLayout]=useState('default'),[align,setAlign]=useState('left'),[wrap,setWrap]=useState(120);
  const[user,setUser]=useState(read),[favs,setFavs]=useState(()=>{try{return JSON.parse(localStorage.getItem('ascii-favs'))||[]}catch{return[]}}),[name,setName]=useState(''),[msg,setMsg]=useState('');
@@ -24,6 +24,10 @@ export default function App(){
  const load=async f=>{if(!f)return;if(!/image\/(png|jpe?g|webp)/.test(f.type)||f.size>25e6)return say('Use a PNG, JPG or WEBP under 25 MB');
   const url=URL.createObjectURL(f),el=new Image();el.src=url;
   try{await el.decode();setImg({el,url,name:f.name,size:f.size});setTab('Image')}catch{URL.revokeObjectURL(url);say('Could not read that image')}};
+ const emoji=async v=>{if(!v.trim())return say('Type an emoji first');
+  const ch=[...new Intl.Segmenter().segment(v.trim())][0].segment,c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
+  x.font='400px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(ch,256,276,500);
+  const url=c.toDataURL(),el=new Image();el.src=url;await el.decode();setImg({el,url,name:'Emoji '+ch,size:url.length*.75})};
  useEffect(()=>()=>{img&&URL.revokeObjectURL(img.url)},[img]);
  useEffect(()=>{try{const w=new Worker(new URL('./engine/worker.js',import.meta.url),{type:'module'});
   w.onmessage=({data})=>{if(data.id!==job.current)return;setBusy(false);setMs(Math.round(performance.now()-t0.current));data.error?say(data.error):setImgArt(data.r)};
@@ -64,6 +68,8 @@ export default function App(){
      <div className="drop" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();load(e.dataTransfer.files[0])}}>
       {img&&<><img src={img.url} alt="Original"/><small>{img.name}, {img.el.width}×{img.el.height}, {(img.size/1024).toFixed(0)} KB</small></>}
       <button className="primary" onClick={()=>file.current.click()}>{img?'Replace image':'Drop an image or browse'}</button>{img&&<button onClick={()=>setImg(null)}>Remove</button>}</div>
+     <label>Emoji to ASCII<input placeholder="Type or paste an emoji" value={emo} onChange={e=>setEmo(e.target.value)} onKeyDown={e=>e.key==='Enter'&&emoji(emo)}/></label>
+     <div className="bar">{['😎','😂','😍','🔥','💀','🐱','🚀','❤️'].map(v=><button key={v} onClick={()=>emoji(v)}>{v}</button>)}<button onClick={()=>emoji(emo)}>Make ASCII</button></div>
      <label>Quality<select value={mode} onChange={e=>setMode(e.target.value)}>{['Fast','Balanced','High'].map(m=><option key={m}>{m}</option>)}</select></label>
      {img&&<small>{busy?'Converting…':`Converted in ${ms} ms`}</small>}
      <div className="chips">{Object.keys(STARTERS).map(n=><button key={n} onClick={()=>apply(STARTERS[n])}>{n}</button>)}</div>
