@@ -5,6 +5,8 @@ A browser-based ASCII art studio. Turn images and text into character artwork, s
 ## Features
 
 - **Image to ASCII:** PNG, JPG and WEBP, with drag and drop or paste
+- **Emoji to ASCII:** type or tap any emoji
+- **Live camera:** real-time ASCII from your webcam
 - **Accurate rendering:** HD shape matching, auto levels, sharpening, background auto-crop and a Braille mode
 - **Controls:** detail, brightness, contrast, gamma, saturation, blur, threshold, invert, edges, dithering and mirror
 - **Color:** photo colors, color fill, text and background colors, gradients
